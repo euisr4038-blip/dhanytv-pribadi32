@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>calanotv — Nonton TV Live Indonesia di Browser</title>
+  <meta name="description" content="Nonton 1100+ channel TV live Indonesia & internasional langsung di browser. Playlist calanotv, EPG lengkap, tanpa install aplikasi." />
+  <meta name="theme-color" content="#0b110e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="public/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="calanotv" />
+  <meta property="og:title" content="calanotv — Nonton TV Live di Browser" />
+  <meta property="og:description" content="1000+ channel TV live + EPG, langsung di calanotv. Tanpa aplikasi." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="public/favicon-64.png" />
+  <link rel="stylesheet" href="src/styles.css?v=20261217g" />
+  <!-- HLS playback (hls.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+  <!-- DASH + DRM (Shaka Player) -->
+  <script src="https://cdn.jsdelivr.net/npm/shaka-player@4.11.2/dist/shaka-player.compiled.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#/" role="button">
+      <span class="dot" style="background:var(--accent);display:grid;place-items:center;color:#fff">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2-5 5-5-5"/><rect x="3" y="7" width="18" height="13" rx="3"/><polygon points="10 11 15 13.5 10 16 10 11" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span>calanotv<br><small>Nonton TV Live</small></span>
+    </a>
+    <nav class="nav">
+      <a class="nav-link active" data-nav="" href="#/">Beranda</a>
+      <a class="nav-link" data-nav="guide" href="#/guide">Panduan</a>
+      <a class="nav-link" data-nav="favorit" href="#/favorit">Favorit</a>
+    </nav>
+    <div class="search-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" class="search-input" type="search" placeholder="Cari channel…" autocomplete="off" />
+    </div>
+    <button id="install" class="install-btn" hidden title="Install aplikasi">⤓ Install</button>
+    <select id="mode" class="icon-btn" style="width:auto;padding:0 10px;font-size:.82rem;" title="Mode playlist">
+      <option value="ott">OTT</option>
+      <option value="full">Lengkap</option>
+    </select>
+    <button id="settings" class="icon-btn" title="Pengaturan proxy" aria-label="Pengaturan">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button id="theme" class="icon-btn" title="Ganti tema" aria-label="Ganti tema">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+
+  <div id="app"></div>
+
+  <!-- Modal pengaturan stream proxy (Fase 2) -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">⚙ Pengaturan</h2>
+      <label for="proxy-url">Stream Proxy URL <span style="color:var(--text-muted);font-weight:400">(opsional)</span></label>
+      <input id="proxy-url" class="search-input" style="padding-left:14px;margin:6px 0 8px" type="url" placeholder="https://nama-worker.workers.dev" />
+      <p id="proxy-err" class="hint" style="color:#f87171;margin:0 0 8px;display:none"></p>
+      <p class="modal-help">Dibutuhkan untuk channel <b>Lengkap/DRM</b> &amp; channel berheader (Referer/User-Agent) atau yang kena CORS. Proxy bawaan server (<code>/api/proxy</code>) aktif otomatis, atau masukkan URL Cloudflare Worker kamu sendiri.</p>
+      <div class="modal-actions">
+        <button id="proxy-clear" class="fav-btn" style="margin:0">Hapus</button>
+        <button id="proxy-builtin" class="fav-btn" style="margin:0">Proxy Bawaan</button>
+        <div style="flex:1"></div>
+        <button id="modal-cancel" class="fav-btn" style="margin:0">Tutup</button>
+        <button id="proxy-save" class="fav-btn on" style="margin:0">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p><strong>calanotv</strong> hanya memutar tautan stream publik yang tersedia di internet dan <strong>tidak meng-host konten apa pun</strong>.</p>
+    <p style="margin-top:6px;opacity:.8">1000+ channel live · HLS &amp; DASH/DRM · EPG XMLTV · siap Android &amp; Android TV (PWA).</p>
+  </footer>
+
+  <script type="module" src="src/main.js?v=20261217g"></script>
+</body>
+</html>
